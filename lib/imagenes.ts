@@ -1,8 +1,8 @@
 /**
  * ¿Unos bytes son de verdad una imagen de ese tipo? Mirando su FIRMA (sus
  * primeros bytes), no lo que dice quien la manda. PURO y sin imports: lo usan la
- * ruta de subir imágenes (`app/api/pizarras/[id]/imagenes`) y el programa del
- * MCP (`mcp/imagenes.mjs`, Plan 18), y se prueba con node (`npm run probar:mcp`).
+ * ruta de subir imágenes (`app/api/pizarras/[id]/imagenes`), el guardado del
+ * navegador y el programa del MCP (`mcp/imagenes.mjs`, Plan 18).
  */
 
 /** ¿Los primeros bytes son de ese tipo de imagen? */
@@ -30,6 +30,13 @@ export function firmaValida(tipo: string, b: Uint8Array): boolean {
     default:
       return false;
   }
+}
+
+/** Excalidraw puede reducir un GIF a PNG conservando el tipo del archivo original. */
+export async function tipoParaSubirImagen(tipo: string, bytes: Blob): Promise<string> {
+  if (tipo !== "image/gif") return tipo;
+  const firma = new Uint8Array(await bytes.slice(0, 8).arrayBuffer());
+  return firmaValida("image/png", firma) ? "image/png" : tipo;
 }
 
 /**

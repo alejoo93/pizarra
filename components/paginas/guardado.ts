@@ -3,6 +3,7 @@
 import { exportToBlob, hashElementsVersion, serializeAsJSON } from "@excalidraw/excalidraw";
 import type { ExcalidrawElement } from "@excalidraw/excalidraw/element/types";
 import type { AppState, BinaryFileData, BinaryFiles, ExcalidrawImperativeAPI } from "@excalidraw/excalidraw/types";
+import { tipoParaSubirImagen } from "@/lib/imagenes";
 import { imagenesDe } from "@/lib/paginas";
 import type { Documento, PaginaResumen, Vista } from "@/lib/tipos-pizarra";
 import { numeroPeticion } from "./eventos";
@@ -791,9 +792,10 @@ export class GuardadoPaginas {
 
   private async subirImagen(archivo: BinaryFileData) {
     const bytes = await (await fetch(archivo.dataURL)).blob(); // dataURL local: no sale a la red
+    const tipo = await tipoParaSubirImagen(archivo.mimeType, bytes);
     const respuesta = await fetch(`/api/pizarras/${this.pizarraId}/imagenes`, {
       method: "POST",
-      headers: { "content-type": archivo.mimeType, "x-imagen-id": archivo.id },
+      headers: { "content-type": tipo, "x-imagen-id": archivo.id },
       body: bytes,
       signal: AbortSignal.timeout(TIEMPO_MAX_IMAGEN_MS),
     });
